@@ -11,6 +11,27 @@ const FALLBACK_QUOTES = [
   { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
   { text: "Stay hungry. Stay foolish.", author: "Steve Jobs" },
   { text: "Simplicity is the ultimate sophistication.", author: "Leonardo da Vinci" },
+
+  { text: "In the middle of difficulty lies opportunity.", author: "Albert Einstein" },
+  { text: "Life is what happens when you're busy making other plans.", author: "John Lennon" },
+  { text: "Be the change that you wish to see in the world.", author: "Mahatma Gandhi" },
+  { text: "The future belongs to those who believe in the beauty of their dreams.", author: "Eleanor Roosevelt" },
+  { text: "It does not matter how slowly you go as long as you do not stop.", author: "Confucius" },
+
+  { text: "Everything you can imagine is real.", author: "Pablo Picasso" },
+  { text: "What we think, we become.", author: "Buddha" },
+  { text: "The unexamined life is not worth living.", author: "Socrates" },
+  { text: "Do what you can, with what you have, where you are.", author: "Theodore Roosevelt" },
+  { text: "Happiness depends upon ourselves.", author: "Aristotle" },
+
+  { text: "You miss 100% of the shots you don’t take.", author: "Wayne Gretzky" },
+  { text: "Whether you think you can or you think you can’t, you’re right.", author: "Henry Ford" },
+  { text: "The best revenge is massive success.", author: "Frank Sinatra" },
+  { text: "Dream big and dare to fail.", author: "Norman Vaughan" },
+
+  { text: "It always seems impossible until it’s done.", author: "Nelson Mandela" },
+  { text: "Act as if what you do makes a difference. It does.", author: "William James" },
+  { text: "Turn your wounds into wisdom.", author: "Oprah Winfrey" }
 ];
 
 export default function QuoteGenerator() {
@@ -19,24 +40,20 @@ export default function QuoteGenerator() {
   const [fetching, setFetching] = useState(false);
   const [counter, setCounter] = useState(0);
 
-  const fetchQuote = useCallback(async (excludeText) => {
-    setFetching(true);
-    try {
-      const params = excludeText ? { exclude: excludeText } : {};
-      const { data } = await axios.get(`${API}/quotes/random`, { params });
-      setQuote(data);
-      setCounter((c) => c + 1);
-    } catch (e) {
-      const fallback = FALLBACK_QUOTES[Math.floor(Math.random() * FALLBACK_QUOTES.length)];
-      setQuote(fallback);
-      setCounter((c) => c + 1);
-      console.error("Failed to fetch quote, using fallback", e);
-    } finally {
-      setFetching(false);
-      setLoading(false);
-    }
-  }, []);
+const fetchQuote = async (excludeText) => {
+  try {
+    const { data } = await axios.get(`${API}/quotes/random`, {
+      params: excludeText ? { exclude: excludeText } : {},
+      headers: {
+        "Cache-Control": "no-cache",
+      },
+    });
 
+    setQuote(data);
+  } catch (err) {
+    console.error(err);
+  }
+};
   useEffect(() => { fetchQuote(); }, [fetchQuote]);
 
   const handleNewQuote = () => {
